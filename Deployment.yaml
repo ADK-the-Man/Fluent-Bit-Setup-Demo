@@ -1,0 +1,51 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: stress-test
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: node-stress-app
+  namespace: stress-test
+  labels:
+    app: node-stress-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: node-stress-app
+  template:
+    metadata:
+      labels:
+        app: node-stress-app
+    spec:
+      containers:
+      - name: node-stress-app
+        image: 178647777869.dkr.ecr.us-east-1.amazonaws.com/node-stress-app:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+          - containerPort: 8080
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "1000m"
+            memory: "256Mi"
+        env:
+          - name: NODE_ENV
+            value: "production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: node-stress-service
+  namespace: stress-test
+spec:
+  type: LoadBalancer
+  selector:
+    app: node-stress-app
+  ports:
+    - port: 80
+      targetPort: 8080

@@ -40,6 +40,19 @@ data:
         K8S-Logging.Parser  On
         K8S-Logging.Exclude On
         Buffer_Size         32k
+        
+    # --- Add cluster name ---
+    [FILTER]
+        Name    modify
+        Match   kube.*
+        Add     cluster_name  eks-rca-2
+        Add     log_group_name /aws/eks/fluentbit-container-logs
+    [FILTER]
+        Name    modify
+        Match   kube.events
+        Add     cluster_name  eks-rca-2
+        Set     log_group_name /aws/eks/fluentbit-pod-events
+    
 
     # --- Output for container logs ---
     [OUTPUT]

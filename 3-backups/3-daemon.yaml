@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: fluent-bit-aws-for-fluent-bit
+  namespace: amazon-cloudwatch
+spec:
+  selector:
+    matchLabels:
+      app: fluent-bit-aws-for-fluent-bit
+  template:
+    metadata:
+      labels:
+        app: fluent-bit-aws-for-fluent-bit
+    spec:
+      serviceAccountName: fluent-bit
+      containers:
+        - name: aws-for-fluent-bit
+          image: public.ecr.aws/aws-observability/aws-for-fluent-bit:3.0.0
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: fluentbit-config
+              mountPath: /fluent-bit/etc/
+            - name: varlog
+              mountPath: /var/log
+            - name: varlibdockercontainers
+              mountPath: /var/lib/docker/containers
+              readOnly: true
+            - name: kube-db
+              mountPath: /fluent-bit/db
+          resources:
+            limits:
+              memory: 250Mi
+            requests:
+              cpu: 50m
+              memory: 50Mi
+      volumes:
+        - name: fluentbit-config
+          configMap:
+            name: fluent-bit-aws-for-fluent-bit
+        - name: varlog
+          hostPath:
+            path: /var/log
+        - name: varlibdockercontainers
+          hostPath:
+            path: /var/lib/docker/containers
+        - name: kube-db
+          emptyDir: {}
+      terminationGracePeriodSeconds: 30
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
